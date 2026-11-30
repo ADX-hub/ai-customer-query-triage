@@ -1,0 +1,397 @@
+{
+  "name": "Customer Query Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-query",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        160
+      ],
+      "id": "75ecb9fb-5b08-4756-9a19-2834a71e9dcb",
+      "name": "Webhook",
+      "webhookId": "b402c4ad-db55-46ef-9203-6375a5e0aa76"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.body.message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "order_status",
+              "description": "Customer asks where their order is, about delivery, tracking, or a delay."
+            },
+            {
+              "category": "return",
+              "description": "Customer wants to return or exchange a product, or get a refund."
+            },
+            {
+              "category": "sizing",
+              "description": "Customer asks about size, fit, measurements, or which size to choose."
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        160
+      ],
+      "id": "2c227dd4-1206-49d2-adea-4849d2fe2037",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        464
+      ],
+      "id": "28b06a7a-0e16-4cf2-9b48-6328c326639d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vp99uLNfmvxM04ks",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Hi {{ $('Webhook').item.json.body.customer }}, you can track your order anytime here: https://yourstore.com/track. Orders usually arrive within 5-7 days.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        576,
+        -128
+      ],
+      "id": "4a5a67db-a06d-4902-a19d-ee2d8ccf4def",
+      "name": "Reply – Order Status"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Hi {{ $('Webhook').item.json.body.customer }}, sorry it didn't work out! You can return any item within 15 days here: https://yourstore.com/returns. We've logged your request.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        64
+      ],
+      "id": "c81ea61b-7fdf-4527-ae9e-1ef856ae47e4",
+      "name": "Reply – Return"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Hi {{ $('Webhook').item.json.body.customer }}, here's our size chart: https://yourstore.com/size-chart. If you're between sizes, we suggest going one size up.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        576,
+        256
+      ],
+      "id": "c988c0c5-54a5-4990-90b4-689899c60be3",
+      "name": "Reply – Sizing"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Hi {{ $('Webhook').item.json.body.customer }}, thanks for reaching out! A team member will reply within 24 hours.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        448
+      ],
+      "id": "2c3b5584-20ac-4fe6-92b5-fb2db09857c8",
+      "name": "Reply – Other"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ykk2s6HfeMfLJsVIVKAh35THy6wU5koMhUoUX1ZPqKY",
+          "mode": "list",
+          "cachedResultName": "Customer Queries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ykk2s6HfeMfLJsVIVKAh35THy6wU5koMhUoUX1ZPqKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ykk2s6HfeMfLJsVIVKAh35THy6wU5koMhUoUX1ZPqKY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toFormat('dd-MM-yyyy HH:mm') }}",
+            "Customer": "={{ $('Webhook').item.json.body.customer }}",
+            "Message": "={{ $('Webhook').item.json.body.message }}",
+            "Category": "return"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        64
+      ],
+      "id": "67b7332d-2cab-4000-8acb-f0c4ab3b2889",
+      "name": "Log – Return",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Ru0HHvZmTphGizOM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ykk2s6HfeMfLJsVIVKAh35THy6wU5koMhUoUX1ZPqKY",
+          "mode": "list",
+          "cachedResultName": "Customer Queries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ykk2s6HfeMfLJsVIVKAh35THy6wU5koMhUoUX1ZPqKY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ykk2s6HfeMfLJsVIVKAh35THy6wU5koMhUoUX1ZPqKY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toFormat('dd-MM-yyyy HH:mm') }}",
+            "Customer": "={{ $('Webhook').item.json.body.customer }}",
+            "Message": "={{ $('Webhook').item.json.body.message }}",
+            "Category": "other"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        448
+      ],
+      "id": "14b6f97d-5b38-41b6-a4b8-f3040f442a66",
+      "name": "Log – Other",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Ru0HHvZmTphGizOM",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Reply – Order Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log – Return",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply – Sizing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log – Other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log – Return": {
+      "main": [
+        [
+          {
+            "node": "Reply – Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log – Other": {
+      "main": [
+        [
+          {
+            "node": "Reply – Other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "bc7d9a2b-e940-41a9-8fc7-9263e08ddbdb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6620af4eba477596ba876298495cf137f00b942aedb1e634b7f1d4a3dc4f430d"
+  },
+  "nodeGroups": [],
+  "id": "wlaAbJpybWq28TWU",
+  "tags": []
+}
